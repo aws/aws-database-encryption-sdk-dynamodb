@@ -42,6 +42,9 @@ jobs:
       actions: read
       # For the KMS OIDC token exchange.
       id-token: write
-    uses: aws/aws-crypto-tools-commons/.github/workflows/dbesdk-test-server-reusable.yml@main
+    # TEMPORARY: pinned to aws/aws-crypto-tools-commons#100 until it merges.
+    # Switch both back to main before this pull request merges.
+    uses: aws/aws-crypto-tools-commons/.github/workflows/dbesdk-test-server-reusable.yml@huaye/dbesdk-test-server-build-from-source
     with:
+      commons-ref: huaye/dbesdk-test-server-build-from-source
       runner: codebuild-CryptoToolsCI-linux-aws-database-encryption-sdk-dynamodb-${{ github.run_id }}-${{ github.run_attempt }}
