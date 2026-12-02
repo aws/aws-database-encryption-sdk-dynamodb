@@ -19,11 +19,6 @@ publish = false
 name = "dbesdk-test-server"
 path = "src/main.rs"
 
-# Standalone workspace root so this crate builds independently of any
-# surrounding workspace.
-[workspace]
-exclude = [".commons-clone"]
-
 [dependencies]
 # The library transpiled from this checkout's Dafny source
 # (make -C DynamoDbEncryption polymorph_rust transpile_rust).
