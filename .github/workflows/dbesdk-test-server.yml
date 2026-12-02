@@ -5,6 +5,14 @@
 # checkout.
 #
 # Needs a KMS OIDC role whose trust policy trusts this repo.
+#
+# To test against an unmerged commons change, end the pull request description
+# with a code block naming the commons pull request:
+#
+#   Test-Server-Override: aws/aws-crypto-tools-commons#<number>
+#
+# The run then checks out that pull request's tests, model, orchestrator, and
+# config. The workflow file itself still comes from commons main.
 
 name: DB-ESDK TestServer
 
@@ -42,6 +50,9 @@ jobs:
       actions: read
       # For the KMS OIDC token exchange.
       id-token: write
+      # The resolve job reads this pull request's description for
+      # Test-Server-Override lines.
+      pull-requests: read
     uses: aws/aws-crypto-tools-commons/.github/workflows/dbesdk-test-server-reusable.yml@main
     with:
       runner: codebuild-CryptoToolsCI-linux-aws-database-encryption-sdk-dynamodb-${{ github.run_id }}-${{ github.run_attempt }}
