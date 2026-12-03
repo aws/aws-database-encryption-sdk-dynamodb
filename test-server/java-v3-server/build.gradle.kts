@@ -15,6 +15,8 @@
 // generated from the same model with the same protocol declared once at the
 // service level.
 
+import java.util.Properties
+
 plugins {
     `java-library`
     // Runs the Smithy build (and thus the java-codegen plugin) during the
@@ -23,17 +25,22 @@ plugins {
 }
 
 repositories {
-    // The DB-ESDK Java Language_Server consumes the published GA
-    // `software.amazon.cryptography:aws-database-encryption-sdk-dynamodb` artifact
-    // from Maven Central (below). mavenLocal() is listed FIRST only so a future
-    // live-source flow (a locally-built DB-ESDK jar installed under a distinct
-    // version) could be picked up; the orchestrator's JavaLaunchPlan performs no
-    // such stamping for DB-ESDK today — it stamps only a resolved library
-    // directory that carries its own pom.xml, which the published-artifact DBE
-    // server does not.
+    // The DB-ESDK and MPL jars come from the local Maven repository: the
+    // orchestrator transpiles this checkout's DynamoDbEncryption (and the MPL
+    // submodule it pins) and publishes them there with `make transpile_java
+    // mvn_local_deploy_dependencies mvn_local_deploy` before it launches this
+    // server.
     mavenLocal()
     mavenCentral()
 }
+
+// The library versions this checkout builds, so the server links the jars
+// transpiled from this commit rather than a published release.
+val libraryProperties = Properties().apply {
+    rootDir.resolve("../../project.properties").inputStream().use { load(it) }
+}
+val dbeVersion: String = libraryProperties.getProperty("projectJavaVersion")
+val materialProvidersVersion: String = libraryProperties.getProperty("mplDependencyJavaVersion")
 
 // smithy-java 1.x baselines on Java 21. Build with a JDK 21+ (set JAVA_HOME to a
 // JDK 21 or newer when invoking Gradle). We intentionally do not pin a Java
@@ -43,8 +50,6 @@ repositories {
 
 val smithyJavaVersion: String by project
 val smithyProtocolTraitsVersion: String by project
-val dbeVersion: String by project
-val materialProvidersVersion: String by project
 val awsSdkVersion: String by project
 val jqwikVersion: String by project
 val junitVersion: String by project
@@ -66,21 +71,17 @@ dependencies {
 
     // --- Real DBE Java delegation ---
     // The CreateClient/EncryptItem/DecryptItem handlers delegate to the real
-    // AWS Database Encryption SDK for DynamoDB (Java). This pass consumes the
-    // published GA artifact from Maven Central; a follow-up could wire a
-    // live-source build under mavenLocal (see the repositories block above).
+    // AWS Database Encryption SDK for DynamoDB (Java) built from this checkout.
     implementation("software.amazon.cryptography:aws-database-encryption-sdk-dynamodb:$dbeVersion")
     // The handlers/factory import the Material Providers keyring & CMM types
-    // directly, so declare the library explicitly.
+    // directly, so declare the library explicitly, at the version DB-ESDK
+    // builds against.
     implementation("software.amazon.cryptography:aws-cryptographic-material-providers:$materialProvidersVersion")
     // AWS SDK v2 for the AttributeValue type (DDB item shape) and the KMS
     // client (KMS keyring variants). The BOM aligns their versions.
     implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     implementation("software.amazon.awssdk:dynamodb")
     implementation("software.amazon.awssdk:kms")
-    // AWS SDK v1 KMS — for the v1 legacy DirectKmsMaterialProvider(AWSKMS, keyId)
-    // bundled in the DBE jar, used by the legacy-DDBEC override (legacy-ddbec).
-    implementation("com.amazonaws:aws-java-sdk-kms:1.12.788")
 
     // --- Test dependencies ---
     testImplementation("net.jqwik:jqwik:$jqwikVersion")
