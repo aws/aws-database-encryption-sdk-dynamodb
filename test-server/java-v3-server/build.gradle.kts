@@ -27,8 +27,9 @@ plugins {
 repositories {
     // The DB-ESDK and MPL jars come from the local Maven repository: the
     // orchestrator transpiles this checkout's DynamoDbEncryption (and the MPL
-    // submodule it pins) and publishes them there with
-    // `make build_java mvn_local_deploy` before it launches this server.
+    // submodule it pins) and publishes them there with `make transpile_java
+    // mvn_local_deploy_dependencies mvn_local_deploy` before it launches this
+    // server.
     mavenLocal()
     mavenCentral()
 }
