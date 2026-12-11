@@ -21,12 +21,8 @@ import aws.cryptography.dbesdk.testserver.server.model.RawRsaKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.RequiredEncryptionContextCmmConfig;
 import aws.cryptography.dbesdk.testserver.server.registry.DbesdkClient;
 import aws.cryptography.dbesdk.testserver.server.registry.RealItemEncryptorClient;
-import com.amazonaws.auth.profile.ProfileCredentialsProvider;
-import com.amazonaws.auth.profile.ProfilesConfigFile;
-import com.amazonaws.services.dynamodbv2.datamodeling.encryption.DynamoDBEncryptor;
-import com.amazonaws.services.dynamodbv2.datamodeling.encryption.providers.DirectKmsMaterialProvider;
-import com.amazonaws.services.kms.AWSKMS;
-import com.amazonaws.services.kms.AWSKMSClientBuilder;
+import com.amazonaws.services.dynamodbv2.datamodeling.sdkv2.encryption.DynamoDBEncryptor;
+import com.amazonaws.services.dynamodbv2.datamodeling.sdkv2.encryption.providers.DirectKmsMaterialProvider;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -176,7 +172,7 @@ public final class ItemEncryptorFactory {
   /**
    * Build a DBE LegacyOverride from the modeled config. Constructs a legacy
    * (pre-DBE) DynamoDBEncryptor over a DirectKmsMaterialProvider on the given
-   * KMS key — both are the v1 classes bundled in the DBE jar — and installs
+   * KMS key — both from the legacy client embedded in the DBE jar — and installs
    * it under the requested policy. Lets the modern item encryptor read (and,
    * under FORCE_LEGACY, write) legacy DynamoDB Encryption Client items.
    */
@@ -185,7 +181,7 @@ public final class ItemEncryptorFactory {
   ) {
     String kmsKeyId = legacy.getKmsKeyId();
     DirectKmsMaterialProvider cmp = new DirectKmsMaterialProvider(
-      legacyKmsClient(kmsKeyId),
+      kmsClientForKey(kmsKeyId),
       kmsKeyId
     );
     DynamoDBEncryptor legacyEncryptor = DynamoDBEncryptor.getInstance(cmp);
@@ -197,28 +193,6 @@ public final class ItemEncryptorFactory {
         toCryptoActions(legacy.getAttributeActionsOnEncrypt())
       )
       .build();
-  }
-
-  /**
-   * AWS SDK v1 KMS client for the legacy DirectKmsMaterialProvider, region
-   * derived from the key ARN. When {@code AWS_SHARED_CREDENTIALS_FILE} is set
-   * (as under the orchestrator), the SDK v1 client is pointed at that file
-   * explicitly, since SDK v1 does not read that variable on its own.
-   */
-  private static AWSKMS legacyKmsClient(String kmsKeyId) {
-    AWSKMSClientBuilder builder = AWSKMSClientBuilder
-      .standard()
-      .withRegion(regionForKey(kmsKeyId));
-    String sharedCredentials = System.getenv("AWS_SHARED_CREDENTIALS_FILE");
-    if (sharedCredentials != null && !sharedCredentials.isBlank()) {
-      builder.setCredentials(
-        new ProfileCredentialsProvider(
-          new ProfilesConfigFile(sharedCredentials),
-          "default"
-        )
-      );
-    }
-    return builder.build();
   }
 
   /**
