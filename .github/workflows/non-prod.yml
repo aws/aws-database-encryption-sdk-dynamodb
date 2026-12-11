@@ -39,4 +39,4 @@ jobs:
     uses: ./.github/workflows/ci_test_go.yml
     with:
       dafny: ${{needs.getVersion.outputs.version}}
-      platforms: '[{"os": "macos-15-intel", "runner": "macos-15-intel", "docker-action": "docker/setup-docker-action@v5"}]'
+      platforms: '[{"os": "macos-15-intel", "runner": "macos-15-intel"}]'

@@ -27,7 +27,7 @@ on:
         required: false
         default: >-
           [{"os": "ubuntu-22.04", "runner": "codebuild-CryptoToolsCI-linux-aws-database-encryption-sdk-dynamodb-${{ github.run_id }}-${{ github.run_attempt }}"},
-           {"os": "macos-15-intel", "runner": "macos-15-intel", "docker-action": "docker/setup-docker-action@v5"}]
+           {"os": "macos-15-intel", "runner": "macos-15-intel"}]
         type: string
 
 jobs:
@@ -51,18 +51,8 @@ jobs:
           role-session-name: DDBEC-Dafny-Java-Tests
           special-characters-workaround: "true" # Some environments (example: windowsOS) cannot tolerate special characters in a secret key.
 
-      - name: Setup Docker
-        if: matrix.platform.os == 'macos-15-intel' && matrix.library == 'TestVectors'
-        uses: Wandalen/wretry.action@v3
-        with:
-          # wretry's pre and post steps run even when this step's `if:` is false.
-          # Only the macOS platform sets docker-action; elsewhere it is empty, and wretry does nothing.
-          action: ${{ matrix.platform.docker-action }}
-          attempt_limit: 3
-          attempt_delay: 30000
-
       - name: Pre-pull DynamoDB Local image with retry
-        if: matrix.library == 'TestVectors'
+        if: runner.os != 'macOS' && matrix.library == 'TestVectors'
         uses: nick-fields/retry@v3
         with:
           timeout_minutes: 5
@@ -71,7 +61,7 @@ jobs:
           command: docker pull amazon/dynamodb-local:latest
 
       - name: Setup DynamoDB Local
-        if: matrix.library == 'TestVectors'
+        if: runner.os != 'macOS' && matrix.library == 'TestVectors'
         uses: Wandalen/wretry.action@v3
         with:
           action: rrainn/dynamodb-action@v4.0.0
@@ -88,6 +78,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: recursive
+
+      # Docker on macOS runners needs a VM that Homebrew fails to build on Intel macOS.
+      # DynamoDB Local is a Java app, so run it directly there.
+      - name: Setup DynamoDB Local on macOS
+        if: runner.os == 'macOS' && matrix.library == 'TestVectors'
+        uses: ./.github/actions/run_dynamodb_local
 
       - name: Use the latest installed .NET SDK
         if: runner.os == 'Linux'

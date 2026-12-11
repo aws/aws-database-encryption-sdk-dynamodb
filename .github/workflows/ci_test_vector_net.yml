@@ -56,16 +56,8 @@ jobs:
           role-session-name: DDBEC-Dafny-DotNet-Tests
           special-characters-workaround: "true" # Some environments (example: windowsOS) cannot tolerate special characters in a secret key.
 
-      - name: Setup Docker
-        if: matrix.platform.os == 'macos-15-intel' && matrix.library == 'TestVectors'
-        uses: Wandalen/wretry.action@v3
-        with:
-          action: docker/setup-docker-action@v5
-          attempt_limit: 3
-          attempt_delay: 30000
-
       - name: Pre-pull DynamoDB Local image with retry
-        if: matrix.library == 'TestVectors'
+        if: runner.os != 'macOS' && matrix.library == 'TestVectors'
         uses: nick-fields/retry@v3
         with:
           timeout_minutes: 5
@@ -74,7 +66,7 @@ jobs:
           command: docker pull amazon/dynamodb-local:latest
 
       - name: Setup DynamoDB Local
-        if: matrix.library == 'TestVectors'
+        if: runner.os != 'macOS' && matrix.library == 'TestVectors'
         uses: Wandalen/wretry.action@v3
         with:
           action: rrainn/dynamodb-action@v4.0.0
@@ -88,6 +80,12 @@ jobs:
         with:
           ref: ${{ inputs.branch || github.head_ref || github.ref }}
           submodules: recursive
+
+      # Docker on macOS runners needs a VM that Homebrew fails to build on Intel macOS.
+      # DynamoDB Local is a Java app, so run it directly there.
+      - name: Setup DynamoDB Local on macOS
+        if: runner.os == 'macOS' && matrix.library == 'TestVectors'
+        uses: ./.github/actions/run_dynamodb_local
 
       - name: Setup Dafny
         uses: ./submodules/MaterialProviders/.github/actions/setup_dafny/
