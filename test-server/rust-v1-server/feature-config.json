@@ -4,7 +4,7 @@
     "server's Feature_Declaration. The union of supported+unsupported must",
     "equal the commons Feature_Catalog (feature-config.json in commons).",
     "structured-encryption is unsupported because the StructuredEncryption",
-    "client is pub(crate) in aws-db-esdk 1.3.0; legacy-ddbec has no Rust adapter."
+    "client is pub(crate) in aws-db-esdk; legacy-ddbec has no Rust adapter."
   ],
   "supportedFeatures": [
     "raw-aes",

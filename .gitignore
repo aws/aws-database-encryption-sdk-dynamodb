@@ -19,5 +19,8 @@ specification_compliance_report.html
 
 # logs 
 *.log
-# Test-server build markers (per-server, written by make orchestrate)
-.dbesdk-build-stamp
+# Test-server build markers (written by make orchestrate beside each server
+# and each transpiled library)
+.*-build-stamp
+# .NET library build output, written when the net test server builds it
+DynamoDbEncryption/runtimes/net/bin/

@@ -3,8 +3,8 @@
     "DB-ESDK Language_Repository feature-config.json (design trio): this",
     "server's Feature_Declaration. The union of supported+unsupported must",
     "equal the commons Feature_Catalog (feature-config.json in commons).",
-    "beacon-partitions is unsupported because the pinned Java DBE 3.8.1 jar",
-    "lacks the StandardBeacon/BeaconVersion partition builder methods."
+    "beacon-partitions is unsupported because this server does not yet map",
+    "the partition settings or implement GetNumberOfQueries."
   ],
   "supportedFeatures": [
     "raw-aes",
