@@ -56,6 +56,10 @@ jobs:
       - name: Setup Docker
         if: matrix.platform.os == 'macos-15-intel' && matrix.library == 'TestVectors'
         uses: Wandalen/wretry.action@v3
+        env:
+          # Use Apple's Virtualization.framework so the action skips `brew install qemu`,
+          # which has no Homebrew bottle on macOS Intel and fails to build from source.
+          LIMA_START_ARGS: --vm-type=vz
         with:
           # wretry's pre and post steps run even when this step's `if:` is false.
           # Only the macOS platform sets docker-action; elsewhere it is empty, and wretry does nothing.
