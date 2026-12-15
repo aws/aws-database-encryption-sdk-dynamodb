@@ -1,0 +1,26 @@
+name: "Run DynamoDB Local without Docker"
+description: "Starts DynamoDB Local on port 8000 as a Java process, with the same settings as rrainn/dynamodb-action"
+runs:
+  using: "composite"
+  steps:
+    - name: Download DynamoDB Local
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      run: |
+        curl -sSfL --retry 3 -o dynamodb_local_latest.zip https://d1ni2b6xgvw0s0.cloudfront.net/v3.x/dynamodb_local_latest.zip
+        curl -sSfL --retry 3 -o dynamodb_local_latest.zip.sha256 https://d1ni2b6xgvw0s0.cloudfront.net/v3.x/dynamodb_local_latest.zip.sha256
+        shasum -a 256 -c dynamodb_local_latest.zip.sha256
+        unzip -q dynamodb_local_latest.zip -d dynamodb_local
+
+    - name: Start DynamoDB Local
+      shell: bash
+      working-directory: ${{ runner.temp }}/dynamodb_local
+      run: |
+        java -version
+        nohup java -Djava.library.path=./DynamoDBLocal_lib -jar DynamoDBLocal.jar -inMemory -port 8000 -cors '*' > dynamodb_local.log 2>&1 &
+        for i in $(seq 1 30); do
+          if nc -z localhost 8000; then exit 0; fi
+          sleep 2
+        done
+        cat dynamodb_local.log
+        exit 1

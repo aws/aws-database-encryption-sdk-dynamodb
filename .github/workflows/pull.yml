@@ -163,7 +163,7 @@ jobs:
     uses: ./.github/workflows/library_rust_tests.yml
     with:
       dafny: ${{needs.getVersion.outputs.version}}
-      platforms: '[{"os": "macos-15-intel", "runner": "macos-15-intel", "docker-action": "docker/setup-docker-action@v5"}]'
+      platforms: '[{"os": "macos-15-intel", "runner": "macos-15-intel"}]'
   pr-ci-net-test-vectors:
     permissions:
       contents: read
