@@ -42,7 +42,7 @@ jobs:
       actions: read
       # For the KMS OIDC token exchange.
       id-token: write
-    # TODO(before merge): back to @main without commons-ref once
+    # Temporary: back to @main without commons-ref once
     # aws-crypto-tools-commons huaye/dbesdk-item-encryptor-feature merges.
     uses: aws/aws-crypto-tools-commons/.github/workflows/dbesdk-test-server-reusable.yml@huaye/dbesdk-item-encryptor-feature
     with:
